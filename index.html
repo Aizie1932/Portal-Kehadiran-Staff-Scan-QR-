@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Portal Kehadiran Staff USTM</title>
+<style>
+    :root {
+        --primary: #4f46e5;
+        --secondary: #64748b;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --bg-grad-start: #f3f4f6;
+        --bg-grad-end: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    
+    body { 
+        background: linear-gradient(180deg, var(--bg-grad-start) 0%, var(--bg-grad-end) 100%);
+        color: #1f2937; 
+        min-height: 100vh; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        padding: 20px;
+    }
+
+    /* CONTAINER */
+    .container {
+        width: 100%;
+        max-width: 420px;
+        background: rgba(255,255,255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 25px;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    /* HEADER & CLOCK */
+    h1 { font-size: 1.4rem; color: var(--primary); margin-bottom: 5px; font-weight: 800; letter-spacing: -0.5px; }
+    
+    .live-clock {
+        background: #1f2937;
+        color: #fff;
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .time-display { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+    .date-display { font-size: 0.85rem; color: #9ca3af; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* FORM */
+    .form-group { margin-bottom: 20px; text-align: left; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #4b5563; }
+    
+    input, select {
+        width: 100%; padding: 14px; border: 2px solid #e5e7eb;
+        border-radius: 12px; font-size: 1rem; outline: none;
+        background: #fff; transition: all 0.2s;
+        appearance: none; /* Buang style default select */
+        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007CB2%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4L18.7%2070.8a17.6%2017.6%200%200%200-13-5.4l-4.9%206.3a17.6%2017.6%200%200%200-5.4-13l6.3-4.9a17.6%2017.6%200%200%2005.4-13l-4.9-6.3a17.6%2017.6%200%200%2005.4-13l6.3%204.9a17.6%2017.6%200%200%2005.4%2013l-4.9%206.3a17.6%2017.6%200%200%2005.4%2013l6.3%204.9a17.6%2017.6%200%200%2005.4-13l-4.9-6.3a17.6%2017.6%200%200%2005.4-13l-6.3%204.9a17.6%2017.6%200%200%200-13%205.4l4.9-6.3a17.6%2017.6%200%200%200-13-5.4l-4.9%206.3a17.6%2017.6%200%200%200-5.4-13l6.3-4.9a17.6%2017.6%200%200%200-5.4-13l-4.9-6.3a17.6%2017.6%200%200%200-5.4-13l6.3-4.9z%22%2F%3E%3C%2Fsvg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 0.65em auto;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+    /* ACTION BUTTONS */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    
+    button {
+        border: none; border-radius: 16px; padding: 18px 10px;
+        font-size: 1rem; font-weight: bold; color: white;
+        cursor: pointer; transition: transform 0.1s, box-shadow 0.2s;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    button:active { transform: scale(0.96); }
+    
+    /* Button Gradients */
+    .btn-in { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .btn-out { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+    .btn-break { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    
+    /* BREAK OUT - WARNA COKLAT */
+    .btn-break-end { 
+        background: linear-gradient(135deg, #A1887F 0%, #6D4C41 100%); 
+    }
+    
+    button svg { width: 32px; height: 32px; margin-bottom: 8px; stroke-width: 2; }
+
+    /* LIVE LOG SECTION */
+    .live-log-section {
+        width: 100%;
+        max-width: 420px;
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        text-align: left;
+    }
+    .log-header { font-size: 1rem; font-weight: 700; color: #374151; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .log-header span.dot { height: 8px; width: 8px; background: var(--success); border-radius: 50%; animation: pulse 1.5s infinite; }
+    
+    .log-list { max-height: 250px; overflow-y: auto; }
+    .log-item { display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; }
+    .log-item:last-child { border-bottom: none; }
+    .log-time { color: #9ca3af; font-size: 0.8rem; min-width: 60px; }
+    .log-name { font-weight: 600; color: #1f2937; flex: 1; }
+    .log-status { padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; }
+    
+    .status-in { background: #d1fae5; color: #065f46; }
+    .status-out { background: #fee2e2; color: #991b1b; }
+    .status-break { background: #fef3c7; color: #92400e; }
+
+    @keyframes pulse {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* TOAST */
+    #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; width: 90%; pointer-events: none; }
+    .toast { background: #1f2937; color: white; padding: 12px 20px; border-radius: 50px; text-align: center; margin-top: 10px; opacity: 0; animation: slideUp 3s forwards; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    
+    @keyframes slideUp {
+        0% { opacity: 0; transform: translateY(20px); }
+        10% { opacity: 1; transform: translateY(0); }
+        90% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-20px); }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Portal Kehadiran Staff USTM</h1>
+    
+    <!-- Live Clock -->
+    <div class="live-clock">
+        <div class="time-display" id="liveTime">00:00:00</div>
+        <div class="date-display" id="liveDate">Januari 1, 2024</div>
+    </div>
+
+    <div class="form-group">
+        <label>Nama Staff</label>
+        <!-- Dropdown dari Google Sheet -->
+        <select id="staffName">
+            <option value="" disabled selected>-- Pilih Nama Anda --</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Shift Semasa</label>
+        <select id="shiftSelect">
+            <option value="Pagi">Pagi</option>
+            <option value="Petang">Petang</option>
+            <option value="Fulltime">Fulltime</option>
+            <option value="Kursus">Kursus</option>
+            <option value="MC">MC</option>
+            <option value="Unpaid Leave">Unpaid Leave</option>
+            <option value="Off">Off</option>
+            <option value="Urgent Leave">Urgent Leave</option>
+            <option value="Annual Leave">Annual Leave</option>
+        </select>
+    </div>
+
+    <div class="btn-grid">
+        <!-- Clock In -->
+        <button onclick="submitLog('Clock In')" class="btn-in">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+            Clock In
+        </button>
+
+        <!-- Clock Out -->
+        <button onclick="submitLog('Clock Out')" class="btn-out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Clock Out
+        </button>
+
+        <!-- Break Start -->
+        <button onclick="submitLog('Break In')" class="btn-break">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+            Mula Rehat
+        </button>
+
+        <!-- Break End -->
+        <button onclick="submitLog('Break Out')" class="btn-break-end">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            Habis Rehat
+        </button>
+    </div>
+</div>
+
+<!-- Live Log Section -->
+<div class="live-log-section">
+    <div class="log-header">
+        Status Hari Ini
+        <span class="dot"></span>
+    </div>
+    <div class="log-list" id="todayLogList">
+        <div class="log-item" style="justify-content:center; color:#9ca3af;">Memuatkan data...</div>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// --- URL APPS SCRIPT (SAMA) ---
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLM0Or_uRDCCPJ_F8TPEIO9aLw5otJOgmQi4a1M-0KvJcZ4J7hN6Lq-8d6pXqhn-A-/exec";
+
+// --- MUAT NAMA STAFF DARI SHEET (BAHARU) ---
+function loadStaffList() {
+    fetch(SCRIPT_URL)
+    .then(response => response.json())
+    .then(data => {
+        if(data.result === "success" && data.staff) {
+            const select = document.getElementById('staffName');
+            select.innerHTML = '<option value="" disabled selected>-- Pilih Nama Anda --</option>';
+            
+            // Susun ikut abjad
+            data.staff.sort((a, b) => a.nama.localeCompare(b.nama));
+
+            data.staff.forEach(s => {
+                const opt = document.createElement('option');
+                // Nilai yang dihantar adalah Nama
+                opt.value = s.nama;
+                // Paparan adalah Nama (ID)
+                opt.textContent = s.nama + ' (' + s.id + ')';
+                select.appendChild(opt);
+            });
+        }
+    })
+    .catch(err => console.error("Gagal muat senarai staff:", err));
+}
+
+// --- LIVE CLOCK ---
+function updateClock() {
+    const now = new Date();
+    
+    const timeString = now.toLocaleTimeString('en-US', { 
+        hour12: false, 
+        hour: '2-digit', 
+        minute: '2-digit', 
+        second: '2-digit' 
+    });
+    
+    const dateString = now.toLocaleDateString('ms-MY', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+
+    document.getElementById('liveTime').textContent = timeString;
+    document.getElementById('liveDate').textContent = dateString;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// --- SUBMIT LOG ---
+function submitLog(action) {
+    const nama = document.getElementById('staffName').value.trim();
+    const shift = document.getElementById('shiftSelect').value;
+
+    // Validasi: Pilih nama dulu
+    if (!nama) {
+        showToast("Sila pilih Nama anda dari senarai!", true);
+        return;
+    }
+
+    const data = {
+        type: "raw_log",
+        nama: nama,
+        shift: shift, 
+        action: action, 
+        timestamp: new Date().toLocaleString('ms-MY') 
+    };
+
+    fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: 'no-cors',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(() => {
+        let msg = "";
+        if(action === "Clock In") msg = "Selamat Bekerja!";
+        else if(action === "Clock Out") msg = "Selamat Pulang!";
+        else if(action === "Break In") msg = "Rehat Bermula.";
+        else if(action === "Break Out") msg = "Kembali Bekerja.";
+
+        showToast(msg);
+        // Update log segera
+        setTimeout(loadTodayLog, 500);
+    })
+    .catch(err => {
+        showToast("Gagal menyambung.", true);
+        console.error(err);
+    });
+}
+
+// --- LOAD TODAY'S LOG ---
+function loadTodayLog() {
+    fetch(SCRIPT_URL)
+    .then(response => response.json())
+    .then(json => {
+        if(json.result === "success" && json.attendance) {
+            const todayStr = new Date().toLocaleDateString('ms-MY');
+            const logs = json.attendance.filter(r => {
+                return r.displayTime.includes(todayStr);
+            }).reverse().slice(0, 20);
+
+            const listContainer = document.getElementById('todayLogList');
+            listContainer.innerHTML = '';
+
+            if(logs.length === 0) {
+                listContainer.innerHTML = '<div class="log-item" style="justify-content:center; color:#9ca3af;">Tiada rekod hari ini.</div>';
+            } else {
+                logs.forEach(log => {
+                    const div = document.createElement('div');
+                    div.className = 'log-item';
+                    
+                    let statusClass = 'status-in';
+                    if(log.action === 'Clock Out') statusClass = 'status-out';
+                    else if(log.action.includes('Break')) statusClass = 'status-break';
+
+                    const timeShort = log.displayTime.split(' ').pop().split('.').slice(0,2).join(':');
+
+                    div.innerHTML = `
+                        <div class="log-time">${timeShort}</div>
+                        <div class="log-name">${log.nama}</div>
+                        <div class="log-status ${statusClass}">${log.action}</div>
+                    `;
+                    listContainer.appendChild(div);
+                });
+            }
+        }
+    })
+    .catch(err => console.error("Error loading log:", err));
+}
+
+// Refresh log setiap 10 saat
+setInterval(loadTodayLog, 10000);
+window.onload = loadStaffList; // Load staff list bila page start
+
+// --- NOTIFICATION ---
+function showToast(message, isError = false) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    if(isError) toast.style.backgroundColor = "#ef4444";
+    
+    toast.innerText = message;
+    container.appendChild(toast);
+    
+    setTimeout(() => { toast.remove(); }, 3000);
+}
+</script>
+
+</body>
+</html>
